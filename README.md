@@ -89,3 +89,27 @@ At least two examiners mark independently, looking for:
 | appt | appointment / cuộc hẹn | gov | government / chính phủ |
 
 Write numbers, dates, names immediately – those are the most commonly lost details.
+
+## Practice App
+
+A local exam-simulator web app (`app/`) reads all 36 dialogues directly from `topics/*.md`, synthesises Australian English and Vietnamese speech via Microsoft Edge Neural TTS (cached under `app/audio_cache/`), and runs the exam chime/repeat/recording/self-review loop.
+
+```bash
+pip install edge-tts
+python3 app/server.py                # open http://127.0.0.1:5050
+python3 app/server.py --pregenerate  # optional: pre-cache all 502 segments for offline use
+```
+
+### How to use it
+
+- **Practice by Topic:** Click any dialogue under the 12 topics (`Exam-style` = Dialogue 3, closest to the real test).
+  - Tick **Show translation after each segment** before starting if you want immediate feedback, or leave it off and use **Peek** after a segment.
+  - **Unlimited repeats:** Press **Repeat (`R`)** as many times as you like—during playback, while recording, or even after finishing a segment to redo it. The repeat counter still tracks how many repeats you used (flagging >1 like the real exam) without ever blocking you.
+- **Mock Exam:** Click **Start Mock Exam** to run 2 random dialogues from 2 different topics under a shared 20-minute countdown, with transcripts hidden until both dialogues finish (optional **Official-style Dialogue 3 only** checkbox).
+- **Segment flow & shortcuts:**
+  - `Space` — **Play Segment** → listen & take notes → 1.5 s pause + chime → speak your interpretation (recorded automatically if mic allowed) → **Finish Segment** → **Next Segment**.
+  - `R` — **Repeat Segment** (replays the current segment and discards any in-progress recording).
+  - `N` — toggle the on-screen **Scratchpad** and quick **Note-taking symbols** reference (hidden by default so you can use pen and blank paper).
+- **Review screen:** Replay the original audio alongside your own recording for each segment, check bolded key details (numbers, dates, names, conditions), self-rate each segment (**Pass** / **Minor issue** / **Missed detail**), and review the topic's **Traps**.
+- **Offline / fallback:** Each segment is cached as an MP3 on first play. If you are offline and hit an uncached segment, switch on **Browser TTS fallback** in the top bar.
+- **TTS technical details:** See [app/TTS.md](app/TTS.md) for how Edge Neural TTS, MP3 caching, Browser TTS fallback, and security/reliability tradeoffs work.
