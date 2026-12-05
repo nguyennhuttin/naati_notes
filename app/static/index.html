@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NAATI CCL Simulator — Vietnamese ⇄ English</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <button id="home-brand" class="brand" type="button" title="Back to home">
+        <span class="brand-badge">CCL</span>
+        <span class="brand-title">NAATI CCL Simulator</span>
+        <span class="brand-sub">Vietnamese ⇄ English</span>
+      </button>
+      <div class="header-status">
+        <label class="toggle-chip" title="Fallback to browser built-in voices if offline">
+          <input type="checkbox" id="browser-tts-toggle">
+          <span>Browser TTS fallback</span>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main id="app" class="container">
+    <div id="global-banner" class="banner hidden" role="alert"></div>
+
+    <!-- HOME / PICKER VIEW -->
+    <section id="view-home" class="view">
+      <div class="hero-card">
+        <div class="hero-copy">
+          <h1>Exam-Realistic Interpreting Practice</h1>
+          <p>
+            Hear spoken Australian English and Vietnamese segments, take notes on blank paper,
+            interpret after the chime, and self-review against model translations and domain traps.
+          </p>
+          <ul class="exam-facts">
+            <li><strong>Mock Exam:</strong> 2 random dialogues from 2 different topics</li>
+            <li><strong>Timer:</strong> 20-minute countdown (shared across both dialogues)</li>
+            <li><strong>Repeats:</strong> 1 free repeat per dialogue; further repeats flagged</li>
+            <li><strong>Shortcuts:</strong> <kbd>Space</kbd> Play / Finish / Next · <kbd>R</kbd> Repeat · <kbd>N</kbd> Scratchpad</li>
+          </ul>
+        </div>
+        <div class="hero-actions">
+          <button id="btn-start-mock" class="btn btn-primary btn-lg" type="button">
+            Start Mock Exam (2 Dialogues)
+          </button>
+          <label class="checkbox-row">
+            <input type="checkbox" id="opt-d3-only">
+            <span>Official-style Dialogue 3 only</span>
+          </label>
+          <p class="hint">Pen &amp; blank paper recommended — just like the real test.</p>
+        </div>
+      </div>
+
+      <div class="section-bar">
+        <h2>Practice by Topic <span id="dialogue-count-pill" class="pill"></span></h2>
+        <div class="section-controls">
+          <label class="checkbox-row">
+            <input type="checkbox" id="opt-reveal-after">
+            <span>Show translation after each segment</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="topics-grid" class="topics-grid">
+        <p class="muted">Loading dialogues…</p>
+      </div>
+    </section>
+
+    <!-- EXAM / DIALOGUE RUNNER VIEW -->
+    <section id="view-runner" class="view hidden">
+      <div class="runner-topbar">
+        <div class="runner-meta">
+          <span id="runner-mode-badge" class="badge">Practice</span>
+          <h2 id="runner-title">Dialogue Title</h2>
+          <span id="runner-progress" class="pill">Segment 1 / 14</span>
+        </div>
+        <div class="runner-stats">
+          <span id="runner-repeats" class="stat-pill">Free repeat: 1 left</span>
+          <span id="runner-timer" class="stat-pill timer">00:00</span>
+          <button id="btn-quit-runner" class="btn btn-ghost btn-sm" type="button">Exit</button>
+        </div>
+      </div>
+
+      <div class="briefing-card">
+        <div class="briefing-grid">
+          <div><span class="label">Domain</span><span id="brief-domain"></span></div>
+          <div><span class="label">English speaker</span><span id="brief-en"></span></div>
+          <div><span class="label">Vietnamese speaker</span><span id="brief-vi"></span></div>
+        </div>
+        <p id="brief-scenario" class="scenario-text"></p>
+      </div>
+
+      <div id="mic-banner" class="banner banner-warn hidden"></div>
+
+      <div class="stage-card">
+        <div class="stage-header">
+          <span id="stage-speaker-badge" class="lang-badge">Ready</span>
+          <span id="stage-state-label" class="state-label">Press Play to hear segment 1</span>
+        </div>
+
+        <div class="stage-visual">
+          <div id="playing-indicator" class="wave hidden" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div id="chime-indicator" class="chime-box hidden">
+            <span class="chime-dot"></span>
+            <span>Wait for the chime…</span>
+          </div>
+          <div id="rec-indicator" class="rec-box hidden">
+            <span class="rec-dot"></span>
+            <span>Recording your interpretation</span>
+            <span id="rec-seconds" class="rec-timer">0.0s</span>
+            <div class="meter-track"><div id="mic-meter-bar" class="meter-bar"></div></div>
+          </div>
+          <div id="idle-indicator" class="idle-box">
+            <span id="idle-message">Activate the next segment when ready.</span>
+          </div>
+        </div>
+
+        <div class="stage-controls">
+          <button id="btn-primary-action" class="btn btn-primary btn-lg" type="button">
+            Play Segment <kbd>Space</kbd>
+          </button>
+          <button id="btn-repeat" class="btn btn-secondary" type="button" disabled>
+            Repeat Segment <kbd>R</kbd>
+          </button>
+          <button id="btn-toggle-scratchpad" class="btn btn-ghost" type="button">
+            Scratchpad <kbd>N</kbd>
+          </button>
+        </div>
+
+        <div id="audio-error-box" class="banner banner-error hidden">
+          <span id="audio-error-msg">Audio failed to load.</span>
+          <div class="banner-actions">
+            <button id="btn-retry-audio" class="btn btn-sm btn-secondary" type="button">Retry Edge TTS</button>
+            <button id="btn-use-browser-tts" class="btn btn-sm btn-primary" type="button">Use Browser TTS</button>
+          </div>
+        </div>
+
+        <!-- Practice-mode optional reveal after recording -->
+        <div id="practice-reveal" class="reveal-card hidden">
+          <div class="reveal-header">
+            <strong>Segment Check</strong>
+            <button id="btn-peek-toggle" class="btn btn-ghost btn-sm" type="button">Hide</button>
+          </div>
+          <div id="reveal-body" class="reveal-grid">
+            <div>
+              <div class="sub-label">Source (<span id="reveal-src-lang"></span>)</div>
+              <p id="reveal-src-text"></p>
+            </div>
+            <div>
+              <div class="sub-label">Model translation</div>
+              <p id="reveal-tr-text"></p>
+            </div>
+          </div>
+        </div>
+
+        <div id="peek-bar" class="peek-bar hidden">
+          <button id="btn-peek-open" class="btn btn-ghost btn-sm" type="button">Peek at source &amp; model translation</button>
+        </div>
+      </div>
+
+      <!-- Hidden-by-default scratchpad -->
+      <div class="scratchpad-reminder" id="scratchpad-reminder">
+        Use blank paper &amp; pen like the real exam, or press <kbd>N</kbd> for an on-screen scratchpad.
+      </div>
+      <div id="scratchpad-panel" class="scratchpad-panel hidden">
+        <div class="scratchpad-head">
+          <strong>Scratchpad</strong>
+          <div class="scratchpad-head-actions">
+            <button id="btn-toggle-symbols" class="btn btn-ghost btn-sm" type="button">Note-taking symbols</button>
+            <button id="btn-clear-scratchpad" class="btn btn-ghost btn-sm" type="button">Clear</button>
+          </div>
+        </div>
+        <div id="symbols-ref" class="symbols-ref hidden">
+          <table>
+            <tbody>
+              <tr><td><code>↑</code> increase / tăng</td><td><code>↓</code> decrease / giảm</td><td><code>→</code> lead to / dẫn đến</td><td><code>←</code> because / vì</td></tr>
+              <tr><td><code>✓</code> yes / đồng ý</td><td><code>✗</code> no / không</td><td><code>?</code> question / hỏi</td><td><code>!</code> important / quan trọng</td></tr>
+              <tr><td><code>$</code> money / chi phí</td><td><code>w/</code> with / với</td><td><code>w/o</code> without / không có</td><td><code>∵ / ∴</code> because / therefore</td></tr>
+              <tr><td><code>2wk</code> fortnight / 2 tuần</td><td><code>Dr</code> doctor / bác sĩ</td><td><code>appt</code> appointment / cuộc hẹn</td><td><code>gov</code> government / chính phủ</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <textarea id="scratchpad-input" rows="5" placeholder="Jot numbers, dates, names, conditions…"></textarea>
+      </div>
+    </section>
+
+    <!-- MOCK EXAM TRANSITION VIEW -->
+    <section id="view-transition" class="view hidden">
+      <div class="transition-card">
+        <span class="badge">Mock Exam — Dialogue 1 Complete</span>
+        <h2 id="trans-title">Up Next: Dialogue 2</h2>
+        <p id="trans-scenario" class="scenario-text"></p>
+        <div class="briefing-grid">
+          <div><span class="label">Domain</span><span id="trans-domain"></span></div>
+          <div><span class="label">English speaker</span><span id="trans-en"></span></div>
+          <div><span class="label">Vietnamese speaker</span><span id="trans-vi"></span></div>
+        </div>
+        <p class="hint">Your 20-minute exam timer is still running (<strong id="trans-timer"></strong> remaining). You get 1 fresh free repeat for Dialogue 2.</p>
+        <button id="btn-start-next-dialogue" class="btn btn-primary btn-lg" type="button">Begin Dialogue 2</button>
+      </div>
+    </section>
+
+    <!-- POST-DIALOGUE REVIEW VIEW -->
+    <section id="view-review" class="view hidden">
+      <div class="review-header">
+        <div>
+          <span id="review-mode-badge" class="badge">Review</span>
+          <h2 id="review-title">Session Review</h2>
+        </div>
+        <div class="review-actions">
+          <button id="btn-retry-dialogue" class="btn btn-secondary" type="button">Retry Dialogue</button>
+          <button id="btn-new-mock" class="btn btn-primary" type="button">New Mock Exam</button>
+          <button id="btn-back-home" class="btn btn-ghost" type="button">Back to Topics</button>
+        </div>
+      </div>
+
+      <div id="review-summary" class="summary-bar"></div>
+      <div id="review-dialogues-container"></div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
