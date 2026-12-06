@@ -40,7 +40,7 @@ At least two examiners mark independently, looking for:
 ## How to use these files
 
 1. Read [00-core-vocab.md](00-core-vocab.md) first – numbers, dates, connectors and Australian systems that appear in **every** topic.
-   - After finishing the topics, drill [supplementary-phrases.md](supplementary-phrases.md) (extra Australian CCL terms) and [everyday-vocab.md](everyday-vocab.md) (basic everyday words not in the topic tables).
+   - Extra drill sheets: [vi-to-en-simplifier.md](vi-to-en-simplifier.md) (casual/emotional Vietnamese & heavy words → plain English), [supplementary-phrases.md](supplementary-phrases.md) (extra Australian CCL terms), and [everyday-vocab.md](everyday-vocab.md) (basic everyday words).
 2. Read [official-samples-notes.md](official-samples-notes.md) – what the real Vietnamese dialogues sound like, plus errors to avoid from third-party material.
 3. For each topic file in [topics/](topics/):
    - Cover the right-hand column of the vocab table and translate aloud, both directions.
