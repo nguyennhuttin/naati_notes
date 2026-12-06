@@ -70,6 +70,7 @@ Verified complementary phrases covering Australian CCL terms and high-frequency 
 |---|---|
 | If you can't pay the full power bill by Friday, call us to set up a **hardship arrangement** and pay smaller amounts via **BPAY**. | Nếu đến thứ Sáu bà không trả hết hóa đơn tiền điện được, hãy gọi cho chúng tôi để lập **thỏa thuận hỗ trợ khó khăn tài chính** và trả từng khoản nhỏ qua **BPAY**. |
 | Our community centre can help you apply for a **No Interest Loan** of up to two thousand dollars to replace your broken fridge. | Trung tâm cộng đồng của chúng tôi có thể giúp bà nộp đơn xin **khoản vay không lãi suất (NILS)** lên đến hai ngàn đô để thay chiếc tủ lạnh bị hỏng. |
+| Please check your **policy wording** before making a claim so you know what storm damage is covered. | Xin anh xem kỹ **điều khoản hợp đồng bảo hiểm** trước khi nộp yêu cầu bồi thường để biết thiệt hại do bão nào được chi trả. |
 
 ### VI → EN
 
